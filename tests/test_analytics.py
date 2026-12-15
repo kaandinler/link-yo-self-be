@@ -628,13 +628,15 @@ class TestEnIyiZamanlar:
         # Asil mesele bu: gece yarisina yakin bir tiklama, kullanicinin
         # saat diliminde baska bir gune dusuyor. Saatleri cevirip gunu
         # UTC'den okumak burada yanlis cevap verirdi.
-        from datetime import UTC, datetime
+        from datetime import UTC, datetime, timedelta
 
         kimlik = await kullanici_id(auth_client)
         link = await create_link(auth_client)
 
-        # 2026-09-14 bir Pazartesi. 23:00 UTC -> Istanbul'da Sali 02:00.
-        an = datetime(2026, 9, 14, 23, tzinfo=UTC)
+        # Son 90 gün içindeki bir Pazartesi. 23:00 UTC -> Istanbul'da Sali 02:00.
+        gecen_hafta = datetime.now(UTC) - timedelta(days=7)
+        pazartesi = gecen_hafta - timedelta(days=gecen_hafta.weekday())
+        an = pazartesi.replace(hour=23, minute=0, second=0, microsecond=0)
         await olay_yaz(app, kimlik, an, link["id"], adet=2)
 
         yol = "/api/v1/analytics/best-times?days=90"
